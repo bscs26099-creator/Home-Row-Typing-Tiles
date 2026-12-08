@@ -28,6 +28,7 @@ int main()
     int hits = 0;
     int wrong = 0;
     int missed = 0;
+    unsigned long long startTime = GetTickCount();
     unsigned long long lastSpawn = GetTickCount();
     unsigned long long lastFall = GetTickCount();
 
@@ -77,8 +78,20 @@ int main()
         }
 
         unsigned long long currentTime = GetTickCount();
+        int elapsed  = (currentTime - startTime)/1000;
+        int speedLevel = elapsed / 15+1;
+        int currentFall = 500 - (speedLevel - 1)*30;
+        int currentSpawn = 1000 - (speedLevel - 1)*50;
 
-        if (currentTime - lastSpawn >= 1000)
+        if (currentFall < 150) {
+            currentFall = 150;
+        }
+
+        if (currentSpawn < 300) {
+            currentSpawn = 300;
+        }
+
+        if (currentTime - lastSpawn >= currentSpawn)
         {
             int lane = rand() % LANES;
 
@@ -89,7 +102,7 @@ int main()
             lastSpawn = currentTime;
         }
 
-        if (currentTime - lastFall >= 500)
+        if (currentTime - lastFall >= currentFall)
         {
             for (int c = 0; c < LANES; c++)
             {
@@ -133,9 +146,12 @@ int main()
             }
             cout << " |\n";
         }
+
+        cout << "------------------------------- \n";
         cout << "\nHits: " << hits;
         cout << " Wrong: " << wrong;
         cout << " Missed: " << missed;
+        cout << "   Speed Level: " << speedLevel;
         cout << "\nPress Z to quit";
         Sleep(20);
     }
