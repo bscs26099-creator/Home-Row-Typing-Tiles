@@ -1,10 +1,10 @@
-
-#include <iostream>
-#include <cstdlib>
-#include <ctime>
-#include <conio.h>
-#include <windows.h>
-#include <cctype>
+#include<iostream>
+#include<cstdlib>
+#include<ctime>
+#include<conio.h>
+#include<windows.h>
+#include<cctype>
+#include<iomanip>
 
 using namespace std;
 
@@ -28,6 +28,9 @@ int main()
     int hits = 0;
     int wrong = 0;
     int missed = 0;
+    int score = 0;
+    int combo = 0;
+    int bestCombo = 0;
     unsigned long long startTime = GetTickCount();
     unsigned long long lastSpawn = GetTickCount();
     unsigned long long lastFall = GetTickCount();
@@ -66,6 +69,12 @@ int main()
                     {
                         board[lowestRow][c] = ' ';
                         hits++;
+                        found = true;
+                        int multiplier = 1 + combo / 10;
+                        score += 10 * multiplier;
+                        combo++;
+                        if (combo > bestCombo)
+                            bestCombo = combo;
                     }
                     break;
                 }
@@ -74,6 +83,7 @@ int main()
             if (!found)
             {
                 wrong++;
+                combo = 0;
             }
         }
 
@@ -109,6 +119,7 @@ int main()
                 if (board[HEIGHT - 1][c] != ' ')
                 {
                     missed++;
+                    combo = 0;
                     board[HEIGHT - 1][c] = ' ';
                 }
             }
@@ -127,6 +138,11 @@ int main()
             }
             lastFall = currentTime;
         }
+
+        double accuracy = 0;
+
+        if (hits + wrong > 0)
+            accuracy = hits * 100.0 / (hits + wrong);
 
         system("cls");
 
@@ -151,6 +167,9 @@ int main()
         cout << "\nHits: " << hits;
         cout << " Wrong: " << wrong;
         cout << " Missed: " << missed;
+        cout << "\nCombo: " << combo;
+        cout << "   Best Combo: " << bestCombo;
+        cout << "\nAccuracy: " << fixed << setprecision(1)<< accuracy << "%";
         cout << "   Speed Level: " << speedLevel;
         cout << "\nPress Z to quit";
         Sleep(20);
